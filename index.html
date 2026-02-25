@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KHB Property Investment Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF8F9;--white:#FFFFFF;--surface:#FFFFFF;--surface2:#FFF5F7;--surface3:#FFECF0;
+  --border:#F0D0D8;--border-focus:#D4728A;--text:#3D2B33;--text-dim:#7A6069;--text-muted:#B0949C;
+  --pink:#C9506B;--pink-deep:#A83D56;--pink-light:#F2B8C6;--pink-pale:#FDE8ED;--rose:#E8879E;
+  --green:#4A8B62;--green-bg:#EBF5EF;--green-border:#BDD9C7;
+  --red:#BE3F3F;--red-bg:#FDF0EE;--red-border:#E8B8B2;
+  --amber:#B58326;--amber-bg:#FDF6E8;--amber-border:#E8D6A8;
+  --blue:#4A7AAF;--blue-bg:#EBF2F9;
+  --purple:#8A5CA8;--purple-bg:#F4EEF8;
+  --teal:#3D8A7A;--teal-bg:#E8F5F2;
+  --radius:12px;--radius-sm:7px;
+  --shadow:0 1px 4px rgba(201,80,107,.06),0 1px 2px rgba(61,43,51,.03);
+  --shadow-md:0 4px 16px rgba(201,80,107,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.app{max-width:680px;margin:0 auto;padding:48px 24px 80px}
+
+/* Header */
+.header{text-align:center;margin-bottom:52px}
+.header h1{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-bottom:10px;background:linear-gradient(135deg,var(--pink-deep) 30%,var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{color:var(--text-dim);font-size:1rem;max-width:560px;margin:0 auto}
+.header-line{width:50px;height:3px;background:linear-gradient(90deg,var(--pink),var(--rose));border-radius:3px;margin:18px auto 0}
+
+/* Grid layouts */
+.input-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:28px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.detail-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:20px}
+.full-card{grid-column:1}
+
+/* Mobile */
+@media(max-width:780px){
+  .app{padding:16px 10px 60px}
+  .header{margin-bottom:32px}
+  .header h1{font-size:1.6rem}
+  .header p{font-size:.82rem}
+  .row-2,.row-3{grid-template-columns:1fr}
+  .stats-grid{gap:10px}
+  .stat-card{padding:12px 10px}
+  .stat-card .s-value{font-size:1rem}
+  .stat-card .s-label{font-size:.6rem}
+  .stat-card .s-sub{font-size:.62rem}
+  .sell-dropdown{flex-wrap:wrap}
+  .sell-dropdown select,.sell-dropdown input{width:100%!important;min-width:0!important}
+  .verdict-banner{flex-direction:column;text-align:center;padding:18px 14px;gap:12px}
+  .verdict-banner .v-icon{width:42px;height:42px;font-size:1.1rem}
+  .v-label{font-size:1rem}
+  .v-sub{font-size:.78rem}
+  .timeline{gap:0;font-size:.58rem;padding-bottom:6px}
+  .tl-block{padding:5px 6px}
+  .tl-block .tl-label{font-size:.6rem}
+  .tl-block .tl-detail{font-size:.56rem}
+  .tl-arrow{font-size:.7rem;padding:0 1px}
+  .gain-grid{grid-template-columns:1fr}
+  .gain-card .gain-value{font-size:.95rem}
+  .gain-card .gain-sub{font-size:.62rem}
+  .card{padding:14px 12px}
+  .card-title{font-size:.62rem;margin-bottom:14px}
+  .btn-analyze{padding:14px 28px;font-size:.85rem;width:100%}
+  .cta-wrap{padding:0 4px}
+  .field input,.field select{font-size:16px;padding:10px 12px}/* prevent iOS zoom */
+  .field label{font-size:.74rem}
+  .field .hint{font-size:.62rem}
+  .words-display{font-size:.64rem}
+  .phase-label{font-size:.65rem;margin:12px 0 6px}
+  .breakdown-table td{font-size:.74rem;padding:7px 2px}
+  .breakdown-table .row-highlight td{font-size:.74rem;padding:8px 4px}
+  .year-table-wrap{margin-top:8px;max-height:500px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+  .year-table{font-size:.6rem;min-width:580px}
+  .year-table th{padding:6px 5px;font-size:.52rem}
+  .year-table td{padding:5px 5px}
+  .bar-label{font-size:.68rem}
+  .bar-track{height:20px}
+  .breakeven-box{font-size:.76rem;padding:12px 14px}
+  .insights-list li{font-size:.76rem;padding:10px 12px;gap:8px}
+  .insights-list li .icon{font-size:.88rem}
+  .disclaimer{font-size:.62rem;margin-top:28px}
+  .input-wrap .prefix{font-size:.76rem}
+  .input-wrap .suffix{font-size:.68rem}
+}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);position:relative;overflow:visible}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink-light),var(--rose),var(--pink-light));opacity:.5;border-radius:var(--radius) var(--radius) 0 0}
+.card-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.card-title .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.detail-grid .card{overflow:hidden}/* result cards clip for table scroll */
+
+/* Fields */
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+.field label{display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;color:var(--text-dim);margin-bottom:5px;flex-wrap:wrap}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;font-family:'Poppins',sans-serif;font-size:.88rem;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.field input:focus,.field select:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(201,80,107,.1);background:var(--white)}
+.field input::placeholder{color:var(--text-muted)}
+.field .hint{font-size:.68rem;color:var(--text-muted);margin-top:3px}
+.field input:disabled{opacity:.6;cursor:not-allowed}
+.words-display{font-size:.7rem;color:var(--pink);font-weight:500;margin-top:2px;min-height:1.1em;font-style:italic}
+.input-wrap{position:relative}
+.input-wrap .prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.82rem;pointer-events:none}
+.input-wrap .suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.75rem;pointer-events:none}
+.input-wrap input.has-prefix{padding-left:24px}
+.input-wrap input.has-suffix{padding-right:44px}
+.phase-label{margin:14px 0 6px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--pink);display:flex;align-items:center;gap:8px}
+.phase-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Info tooltip */
+.info-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--surface3);border:1px solid var(--border);font-size:.6rem;font-weight:700;color:var(--pink);cursor:help;position:relative;flex-shrink:0;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+.info-icon .tooltip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--text);color:#fff;font-size:.72rem;font-weight:400;line-height:1.5;padding:10px 14px;border-radius:var(--radius-sm);width:280px;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:normal;text-transform:none;letter-spacing:normal;pointer-events:none}
+.info-icon .tooltip::after{content:'';position:absolute;right:100%;top:50%;transform:translateY(-50%);border:6px solid transparent;border-right-color:var(--text)}
+.info-icon:hover .tooltip,.info-icon:focus .tooltip,.info-icon:active .tooltip{display:block}
+@media(max-width:780px){
+  .info-icon .tooltip{position:fixed;left:16px;right:16px;top:auto;bottom:20px;transform:none;width:auto;max-width:calc(100vw - 32px);z-index:9999;box-shadow:0 -4px 24px rgba(0,0,0,.3)}
+  .info-icon .tooltip::after{display:none}
+}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.toggle-row span{font-size:.78rem;font-weight:600;color:var(--text-dim)}
+.toggle{position:relative;width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.active{background:var(--pink)}
+.toggle .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;background:white;border-radius:50%;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.active .knob{left:22px}
+
+/* CTA */
+.cta-wrap{text-align:center;margin-bottom:36px}
+.btn-analyze{background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:white;border:none;border-radius:50px;padding:15px 52px;font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .2s;letter-spacing:.01em;-webkit-tap-highlight-color:transparent}
+.btn-analyze:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(201,80,107,.3)}
+.btn-analyze:active{transform:translateY(0)}
+
+/* Results */
+#results{display:none}#results.show{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* Verdict */
+.verdict-banner{border-radius:var(--radius);padding:28px 32px;margin-bottom:20px;display:flex;align-items:center;gap:20px;box-shadow:var(--shadow)}
+.verdict-banner .v-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;font-weight:700}
+.verdict-banner.good{background:var(--green-bg);border:1px solid var(--green-border)}.verdict-banner.good .v-icon{background:var(--green);color:white}.verdict-banner.good .v-label{color:var(--green)}
+.verdict-banner.caution{background:var(--amber-bg);border:1px solid var(--amber-border)}.verdict-banner.caution .v-icon{background:var(--amber);color:white}.verdict-banner.caution .v-label{color:var(--amber)}
+.verdict-banner.bad{background:var(--red-bg);border:1px solid var(--red-border)}.verdict-banner.bad .v-icon{background:var(--red);color:white}.verdict-banner.bad .v-label{color:var(--red)}
+.v-label{font-size:1.2rem;font-weight:700}.v-sub{font-size:.84rem;color:var(--text-dim);margin-top:2px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.stat-card .s-label{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:6px}
+.stat-card .s-value{font-size:1.3rem;font-weight:700}.stat-card .s-sub{font-size:.7rem;color:var(--text-muted);margin-top:3px}
+.clr-green{color:var(--green)}.clr-red{color:var(--red)}.clr-blue{color:var(--blue)}.clr-amber{color:var(--amber)}.clr-purple{color:var(--purple)}.clr-teal{color:var(--teal)}.clr-pink{color:var(--pink)}
+
+/* Tables */
+.breakdown-table{width:100%;border-collapse:collapse}
+.breakdown-table tr{border-bottom:1px solid var(--border)}.breakdown-table tr:last-child{border-bottom:none}
+.breakdown-table td{padding:9px 0;font-size:.82rem}
+.breakdown-table td:first-child{color:var(--text-dim)}.breakdown-table td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.breakdown-table .row-total td{color:var(--text);font-weight:700;border-top:2px solid var(--border);padding-top:12px}
+.breakdown-table .row-highlight td{background:var(--surface2);font-weight:700;color:var(--text);padding:10px 4px;border-radius:4px}
+.breakdown-table .indent td:first-child{padding-left:16px;font-size:.78rem}
+.bar-chart{display:flex;flex-direction:column;gap:14px}
+.bar-row{display:flex;flex-direction:column;gap:3px}
+.bar-label{font-size:.74rem;color:var(--text-dim);display:flex;justify-content:space-between}
+.bar-label span:last-child{font-weight:600;color:var(--text)}
+.bar-track{height:24px;background:var(--surface3);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.bar-fill.pink{background:linear-gradient(90deg,var(--pink),var(--rose))}.bar-fill.purple{background:var(--purple)}
+.timeline{display:flex;align-items:center;margin:16px 0 8px;font-size:.7rem;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.tl-block{display:flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:var(--radius-sm);white-space:nowrap}
+.tl-block .tl-label{font-weight:700;margin-bottom:2px;font-size:.68rem}.tl-block .tl-detail{color:var(--text-muted);font-size:.66rem}
+.tl-arrow{font-size:1rem;color:var(--pink-light);padding:0 3px;flex-shrink:0}
+.tl-block.p1{background:var(--pink-pale);border:1px solid var(--pink-light)}
+.tl-block.p2{background:var(--blue-bg);border:1px solid #B8D4E8}
+.tl-block.p3{background:var(--green-bg);border:1px solid var(--green-border)}
+.tl-block.p4{background:var(--amber-bg);border:1px solid var(--amber-border)}
+.year-table-wrap{overflow-x:auto;margin-top:10px;max-height:600px;overflow-y:auto;-webkit-overflow-scrolling:touch;-ms-overflow-style:-ms-autohiding-scrollbar}
+.year-table{width:100%;border-collapse:collapse;font-size:.74rem;font-variant-numeric:tabular-nums}
+.year-table th{text-align:left;padding:8px 8px;font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);border-bottom:2px solid var(--border);white-space:nowrap;position:sticky;top:0;background:var(--surface);z-index:2}
+.year-table td{padding:7px 8px;border-bottom:1px solid var(--border);color:var(--text-dim);white-space:nowrap}
+.year-table tr:hover td{background:var(--surface2)}
+.year-table tr.sell-row td{background:var(--amber-bg);font-weight:600}
+.year-table tr.yr-start td{border-top:2px solid var(--border)}
+.insights-list{list-style:none;display:grid;grid-template-columns:1fr;gap:8px}
+.insights-list li{display:flex;align-items:flex-start;gap:12px;font-size:.82rem;color:var(--text-dim);line-height:1.5;padding:14px 16px;background:var(--white);border-radius:var(--radius-sm);border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.03);transition:transform .1s}
+.insights-list li:hover{transform:translateX(4px)}
+.insights-list li .icon{font-size:1.1rem;flex-shrink:0;margin-top:1px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--surface2)}
+.insights-list li.warn{border-left:3px solid var(--amber)}.insights-list li.warn .icon{background:var(--amber-bg)}
+.insights-list li.bad{border-left:3px solid var(--red)}.insights-list li.bad .icon{background:var(--red-bg)}
+.insights-list li:not(.warn):not(.bad){border-left:3px solid var(--green)}.insights-list li:not(.warn):not(.bad) .icon{background:var(--green-bg)}
+.insights-list li strong{color:var(--text)}
+.gain-grid{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gain-card{padding:10px 14px;border-radius:var(--radius-sm)}
+.gain-card .gain-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.gain-card .gain-value{font-size:1.1rem;font-weight:700}
+.gain-card .gain-sub{font-size:.68rem;color:var(--text-muted);margin-top:2px}
+.breakeven-box{margin-top:14px;padding:14px 18px;border-radius:var(--radius-sm);border:1px dashed var(--amber-border);background:var(--amber-bg);font-size:.82rem;color:var(--text-dim)}
+.breakeven-box strong{color:var(--amber)}
+.disclaimer{text-align:center;font-size:.7rem;color:var(--text-muted);margin-top:36px;padding-top:20px;border-top:1px solid var(--border)}
+.sell-dropdown{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sell-dropdown select{width:auto;min-width:70px}
+.sell-dropdown input[type=month]{width:auto;min-width:140px}
+.sell-computed{font-size:.68rem;color:var(--pink);margin-top:3px;font-weight:500}
+.q-label{font-size:.65rem;color:var(--text-muted);padding:2px 6px;background:var(--surface3);border-radius:3px;font-weight:600}
+
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <h1>KHB Property<br>Investment Analyzer</h1>
+  <p>Should you buy this property or put the same money in index funds? Get the numbers.</p>
+  <div class="header-line"></div>
+</div>
+<div class="input-grid">
+  <!-- Property -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--pink)"></span> Property Details</div>
+    <div class="field"><label>Property Price</label><div class="input-wrap"><span class="prefix">₹</span><input type="text" id="propPrice" class="has-prefix" placeholder="80,00,000" oninput="formatNum(this);onPriceChange()"></div><div class="words-display" id="priceWords"></div></div>
+    <div class="row-2">
+      <div class="field"><label>Down Payment</label><div class="input-wrap"><span class="prefix">₹</span><input type="text" id="downPayment" class="has-prefix" placeholder="Auto 10%" oninput="formatNum(this);autoCalc()"></div><div class="words-display" id="downWords"></div></div>
+      <div class="field"><label>Registration & Stamp</label><div class="input-wrap"><input type="number" id="regPercent" class="has-suffix" value="7" step="0.5"><span class="suffix">%</span></div></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Carpet Area</label><div class="input-wrap"><input type="number" id="sqft" class="has-suffix" value="700" oninput="calcInteriors()"><span class="suffix">sq ft</span></div></div>
+      <div class="field"><label>Interior ₹/sqft</label><div class="input-wrap"><span class="prefix">₹</span><input type="number" id="intPerSqft" class="has-prefix has-suffix" value="1100" oninput="calcInteriors()"><span class="suffix">/sqft</span></div></div>
+    </div>
+    <div class="field"><label>Total Interior Cost</label><div class="input-wrap"><span class="prefix">₹</span><input type="text" id="intTotal" class="has-prefix" oninput="formatNum(this)"></div><div class="words-display" id="intWords"></div><div class="hint">Auto-calculated. Edit to override.</div></div>
+    <div class="field"><label>Annual Maintenance</label><div class="input-wrap"><span class="prefix">₹</span><input type="text" id="annualMaint" class="has-prefix" value="50,000" oninput="formatNum(this)"></div><div class="hint">Starts from handover, 4% annual inflation</div></div>
+  </div>
+  <!-- Timeline & Loan -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--blue)"></span> Timeline & Loan</div>
+    <div class="row-3">
+      <div class="field"><label>Booking Date</label><input type="month" id="bookingDate" value="2025-03"></div>
+      <div class="field"><label>Handover Date</label><input type="month" id="handoverDate" value="2026-06"></div>
+      <div class="field"><label>Rent After</label><div class="input-wrap"><input type="number" id="rentGapMonths" class="has-suffix" value="3" min="0" max="24"><span class="suffix">mo</span></div><div class="hint">Post-handover</div></div>
+    </div>
+    <div class="field"><label>Planned Selling</label>
+      <div class="sell-dropdown">
+        <span style="font-size:.82rem;color:var(--text-dim)">Sell in</span>
+        <select id="sellInYears" onchange="updateSellDate()"><option value="1">1 yr</option><option value="2">2 yrs</option><option value="3">3 yrs</option><option value="4">4 yrs</option><option value="5">5 yrs</option><option value="6">6 yrs</option><option value="7">7 yrs</option><option value="8">8 yrs</option><option value="9">9 yrs</option><option value="10" selected>10 yrs</option></select>
+        <span style="font-size:.82rem;color:var(--text-dim)">→</span>
+        <input type="month" id="sellingDate" value="2035-03">
+      </div>
+      <div class="sell-computed" id="sellComputed"></div>
+    </div>
+    <div class="phase-label">Phase 1 — Pre-Handover (Interest Only)</div>
+    <div class="row-2">
+      <div class="field"><label>Partial Loan Disbursed</label><div class="input-wrap"><span class="prefix">₹</span><input type="text" id="partialLoan" class="has-prefix" placeholder="Auto 20%" oninput="formatNum(this)"></div><div class="words-display" id="partialWords"></div><div class="hint">Default: 20% of full loan</div></div>
+      <div class="field"><label>Pre-EMI Rate</label><div class="input-wrap"><input type="number" id="preEmiRate" class="has-suffix" value="8.5" step="0.1"><span class="suffix">% p.a.</span></div></div>
+    </div>
+    <div class="phase-label">Phase 2 — Post-Handover (Full EMI)</div>
+    <div class="row-3">
+      <div class="field"><label>Full Loan
+        <span class="info-icon" tabindex="0">i<span class="tooltip">= Price − Down Payment. Full EMI starts on this amount post-handover.</span></span>
+      </label><div class="input-wrap"><span class="prefix">₹</span><input type="text" id="fullLoan" class="has-prefix" placeholder="Auto" oninput="formatNum(this)"></div><div class="words-display" id="fullLoanWords"></div></div>
+      <div class="field"><label>Interest Rate</label><div class="input-wrap"><input type="number" id="fullRate" class="has-suffix" value="8.5" step="0.1"><span class="suffix">% p.a.</span></div></div>
+      <div class="field"><label>Tenure</label><div class="input-wrap"><input type="number" id="tenure" class="has-suffix" value="20" min="1" max="30"><span class="suffix">years</span></div></div>
+    </div>
+  </div>
+  <!-- Rental -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--amber)"></span> Rental & Appreciation</div>
+    <div class="row-2">
+      <div class="field"><label>Monthly Rent
+        <span class="info-icon" tabindex="0">i<span class="tooltip">Default = 3% gross annual yield on price ÷ 12. Edit based on market research.</span></span>
+      </label><div class="input-wrap"><span class="prefix">₹</span><input type="text" id="monthlyRent" class="has-prefix" placeholder="Auto @ 3%" oninput="formatNum(this)"></div><div class="hint">Default: 3% yield on price</div></div>
+      <div class="field"><label>Annual Rent Hike</label><div class="input-wrap"><input type="number" id="rentIncrease" class="has-suffix" value="5" step="0.5"><span class="suffix">%</span></div></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Appreciation
+        <span class="info-icon" tabindex="0">i<span class="tooltip">CAGR from booking date. At 10%, ₹80L → ₹2.07 Cr in 10 years.</span></span>
+      </label><div class="input-wrap"><input type="number" id="appreciation" class="has-suffix" value="10" step="0.5"><span class="suffix">% p.a.</span></div></div>
+      <div class="field"><label>Vacancy
+        <span class="info-icon" tabindex="0">i<span class="tooltip">Days/year property sits empty. 15–30 typical. Rent reduced proportionally.</span></span>
+      </label><div class="input-wrap"><input type="number" id="vacancyDays" class="has-suffix" value="20" step="1" min="0" max="365"><span class="suffix">days/yr</span></div></div>
+    </div>
+  </div>
+  <!-- Tax & Index -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--purple)"></span> Tax & Index Fund</div>
+    <div class="toggle-row"><span>Old Regime</span><div class="toggle" id="taxRegimeToggle" onclick="toggleRegime()"><div class="knob"></div></div><span>New (no Sec 24)</span></div>
+    <div id="oldRegimeFields">
+      <div class="row-2">
+        <div class="field"><label>Sec 24 Cap</label><div class="input-wrap"><span class="prefix">₹</span><input type="text" id="taxBenefitCap" class="has-prefix" value="2,00,000" oninput="formatNum(this)"></div></div>
+        <div class="field"><label>Tax Bracket</label><select id="taxBracket"><option value="0.05">5%</option><option value="0.1">10%</option><option value="0.15">15%</option><option value="0.2">20%</option><option value="0.25">25%</option><option value="0.3" selected>30%</option></select></div>
+      </div>
+    </div>
+    <div class="field"><label>Index Fund CAGR
+      <span class="info-icon" tabindex="0">i<span class="tooltip">Nifty 50 ~12% CAGR over 15+ yrs. Same cash outflows invested for comparison.</span></span>
+    </label><div class="input-wrap"><input type="number" id="indexReturn" class="has-suffix" value="12" step="0.5"><span class="suffix">% p.a.</span></div></div>
+    <div class="field"><label>Rental Yield
+      <span class="info-icon" tabindex="0">i<span class="tooltip"><b>Gross Yield</b> = (Monthly Rent × 12 ÷ Price) × 100<br><br><b>Net Yield</b> = ((Rent×12×(1−Vacancy%) − Maintenance) ÷ Price) × 100<br><br>Below 3% is low for India. 4%+ is strong.</span></span>
+    </label><div class="input-wrap"><input type="text" id="yieldDisplay" disabled placeholder="After Analyze"><span class="suffix">%</span></div></div>
+  </div>
+</div>
+<div class="cta-wrap"><button class="btn-analyze" onclick="analyze()">Analyze This Investment →</button></div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div id="verdictBanner" class="verdict-banner good"><div class="v-icon" id="vIcon">✦</div><div><div class="v-label" id="vLabel"></div><div class="v-sub" id="vSub"></div></div></div>
+  <div class="card" style="margin-bottom:20px"><div class="card-title"><span class="dot" style="background:var(--teal)"></span> Timeline</div><div class="timeline" id="timelineVisual"></div></div>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="detail-grid">
+    <div class="card"><div class="card-title"><span class="dot" style="background:var(--pink)"></span> Property: Cost of Ownership</div><table class="breakdown-table" id="costTable"></table></div>
+    <div class="card"><div class="card-title"><span class="dot" style="background:var(--purple)"></span> Index Fund: Same Outflows</div><table class="breakdown-table" id="indexTable"></table></div>
+    <div class="card full-card"><div class="card-title"><span class="dot" style="background:var(--pink)"></span> Who Wins at Selling?</div><div id="comparisonChart"></div></div>
+    <div class="card full-card"><div class="card-title"><span class="dot" style="background:var(--blue)"></span> Loan & Property — Half-Yearly</div><div class="year-table-wrap"><table class="year-table" id="loanTable"></table></div></div>
+    <div class="card full-card"><div class="card-title"><span class="dot" style="background:var(--purple)"></span> Index Fund — Half-Yearly</div><div class="year-table-wrap"><table class="year-table" id="indexYearTable"></table></div></div>
+    <div class="card full-card"><div class="card-title"><span class="dot" style="background:var(--amber)"></span> Key Insights</div><ul class="insights-list" id="insightsList"></ul></div>
+  </div>
+  <div class="disclaimer">Indicative analysis. Consult a SEBI-registered advisor or CA before investing.</div>
+</div>
+</div>
+
+<script>
+let isNewRegime=false;
+function toggleRegime(){isNewRegime=!isNewRegime;document.getElementById('taxRegimeToggle').classList.toggle('active',isNewRegime);document.getElementById('oldRegimeFields').style.display=isNewRegime?'none':'block'}
+function numToWords(n){
+  if(!n||n<=0)return'';
+  const o=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const t=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  function tw(x){if(x<20)return o[x];return t[Math.floor(x/10)]+(x%10?' '+o[x%10]:'')}
+  function th(x){if(x>=100)return o[Math.floor(x/100)]+' hundred'+(x%100?' '+tw(x%100):'');return tw(x)}
+  if(n>=1e7){let s=th(Math.floor(n/1e7))+' crore';const r=n%1e7;if(r>=1e5)s+=' '+tw(Math.floor(r/1e5))+' lakh';const k=r%1e5;if(k>=1e3)s+=' '+tw(Math.floor(k/1e3))+' thousand';return'₹ '+s.trim()}
+  if(n>=1e5){let s=tw(Math.floor(n/1e5))+' lakh';const r=n%1e5;if(r>=1e3)s+=' '+tw(Math.floor(r/1e3))+' thousand';return'₹ '+s.trim()}
+  if(n>=1e3)return'₹ '+tw(Math.floor(n/1e3))+' thousand';
+  return'₹ '+th(n);
+}
+function showWords(iid,wid){const v=parseNum(iid);document.getElementById(wid).textContent=v>0?numToWords(v):''}
+function fmt(n){const a=Math.abs(n),s=n<0?'−':'';if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')}
+function fmtS(n){const a=Math.abs(n),s=n<0?'−':'';if(a>=1e7)return s+'₹'+(a/1e7).toFixed(1)+'Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(1)+'L';if(a>=1e3)return s+'₹'+(a/1e3).toFixed(0)+'K';return s+'₹'+Math.round(a).toLocaleString('en-IN')}
+function parseNum(id){return parseFloat(document.getElementById(id).value.replace(/,/g,''))||0}
+function formatNum(el){let v=el.value.replace(/[^0-9]/g,'');if(!v){el.value='';return}el.value=parseInt(v).toLocaleString('en-IN')}
+function calcInteriors(){const s=parseFloat(document.getElementById('sqft').value)||0,r=parseFloat(document.getElementById('intPerSqft').value)||0;if(s>0&&r>0){document.getElementById('intTotal').value=Math.round(s*r).toLocaleString('en-IN');showWords('intTotal','intWords')}}
+function onPriceChange(){
+  showWords('propPrice','priceWords');
+  const p=parseNum('propPrice');
+  if(p>0){
+    const dp=document.getElementById('downPayment');if(!dp.dataset.ue){dp.value=Math.round(p*.1).toLocaleString('en-IN');showWords('downPayment','downWords')}
+    const rt=document.getElementById('monthlyRent');if(!rt.dataset.ue){rt.value=Math.round(p*.03/12).toLocaleString('en-IN')}
+  }
+  autoCalc();
+}
+document.getElementById('downPayment').addEventListener('input',function(){this.dataset.ue='1';showWords('downPayment','downWords');autoCalc()});
+document.getElementById('monthlyRent').addEventListener('input',function(){this.dataset.ue='1'});
+function autoCalc(){
+  const p=parseNum('propPrice'),d=parseNum('downPayment');
+  if(p>0&&d>0){
+    const full=Math.max(0,p-d);
+    document.getElementById('fullLoan').value=full.toLocaleString('en-IN');
+    showWords('fullLoan','fullLoanWords');
+    // Partial loan = 20% of full loan
+    const pl=document.getElementById('partialLoan');
+    if(!pl.dataset.ue){pl.value=Math.round(full*.2).toLocaleString('en-IN');showWords('partialLoan','partialWords')}
+  }
+}
+document.getElementById('partialLoan').addEventListener('input',function(){this.dataset.ue='1';formatNum(this);showWords('partialLoan','partialWords')});
+function updateSellDate(){
+  const y=parseInt(document.getElementById('sellInYears').value)||10,b=document.getElementById('bookingDate').value;
+  if(b){const d=new Date(b+'-01');d.setFullYear(d.getFullYear()+y);const mm=String(d.getMonth()+1).padStart(2,'0');document.getElementById('sellingDate').value=d.getFullYear()+'-'+mm;const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];document.getElementById('sellComputed').textContent=MN[d.getMonth()]+' '+d.getFullYear()+' ('+y+' yrs from booking)'}
+}
+function monthsBetween(a,b){const x=new Date(a+'-01'),y=new Date(b+'-01');return(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth())}
+document.addEventListener('DOMContentLoaded',()=>{calcInteriors();updateSellDate()});
+document.getElementById('bookingDate').addEventListener('change',updateSellDate);
+
+function analyze(){
+  const price=parseNum('propPrice'),down=parseNum('downPayment');
+  const regPct=(parseFloat(document.getElementById('regPercent').value)||7)/100;
+  const intCost=parseNum('intTotal'),maintYear=parseNum('annualMaint');
+  const bookDate=document.getElementById('bookingDate').value,handDate=document.getElementById('handoverDate').value,sellDate=document.getElementById('sellingDate').value;
+  const rentGap=parseInt(document.getElementById('rentGapMonths').value)||0;
+  const partialLoan=parseNum('partialLoan');
+  const preRate=(parseFloat(document.getElementById('preEmiRate').value)||8.5)/100;
+  const fullLoan=parseNum('fullLoan')||(price-down);
+  const fullRate=(parseFloat(document.getElementById('fullRate').value)||8.5)/100;
+  const tenure=parseInt(document.getElementById('tenure').value)||20;
+  const monthlyRent=parseNum('monthlyRent');
+  const rentInc=(parseFloat(document.getElementById('rentIncrease').value)||5)/100;
+  const appRate=(parseFloat(document.getElementById('appreciation').value)||10)/100;
+  const vacDays=parseFloat(document.getElementById('vacancyDays').value);
+  const vacancy=(isNaN(vacDays)?20:vacDays)/365;
+  let taxCap=0,taxRate=0;
+  if(!isNewRegime){taxCap=parseNum('taxBenefitCap');taxRate=parseFloat(document.getElementById('taxBracket').value)||0}
+  const indexRet=(parseFloat(document.getElementById('indexReturn').value)||12)/100;
+  if(!price||!down){alert('Enter price and down payment.');return}
+
+  const preMonths=Math.max(0,monthsBetween(bookDate,handDate));
+  const totalMonths=Math.max(1,monthsBetween(bookDate,sellDate));
+  const horizon=totalMonths/12;
+  const rentStartMonth=preMonths+rentGap;
+  const postHandoverMonths=Math.max(0,totalMonths-preMonths);
+  const regCost=price*regPct,upfront=down+regCost;
+  const monthlyPreEmi=partialLoan*(preRate/12);
+  const mr=fullRate/12,nL=tenure*12;
+  const emi=fullLoan>0?fullLoan*mr*Math.pow(1+mr,nL)/(Math.pow(1+mr,nL)-1):0;
+  const grossYield=monthlyRent*12/price*100;
+  const netYield=(monthlyRent*12*(1-vacancy)-maintYear)/price*100;
+  document.getElementById('yieldDisplay').value=grossYield.toFixed(1)+' gross / '+netYield.toFixed(1)+' net';
+
+  const bookYear=parseInt(bookDate.split('-')[0]),bookMo=parseInt(bookDate.split('-')[1]);
+
+  // === HALF-YEARLY SIMULATION ===
+  let loanBal=fullLoan,totI=0,totP=0,totRent=0,totMaint=0,totTax=0,totPreEmi=0;
+  let idxL=upfront,idxS=0;const mIdx=indexRet/12;
+  const hData=[];// half-yearly
+  let hI=0,hP=0,hR=0,hM=0,hPre=0,hOut=0,hEmiTotal=0;
+
+  for(let m=1;m<=totalMonths;m++){
+    const rYrIdx=Math.max(0,Math.floor((m-rentStartMonth)/12));
+    let mOut=0;
+    if(m<=preMonths){totPreEmi+=monthlyPreEmi;hPre+=monthlyPreEmi;mOut=monthlyPreEmi}
+    else{
+      if(loanBal>0&&(m-preMonths)<=tenure*12){const ip=loanBal*mr,pp=Math.min(emi-ip,loanBal);loanBal=Math.max(0,loanBal-pp);totI+=ip;totP+=pp;hI+=ip;hP+=pp;mOut=emi;hEmiTotal+=emi}
+      if(m===preMonths+1){mOut+=intCost;idxL+=intCost}
+      const maintMo=maintYear/12*Math.pow(1.04,Math.floor((m-preMonths-1)/12));totMaint+=maintMo;hM+=maintMo;mOut+=maintMo;
+    }
+    if(m>rentStartMonth){const rNow=monthlyRent*Math.pow(1+rentInc,rYrIdx)*(1-vacancy);totRent+=rNow;hR+=rNow}
+    hOut+=mOut;
+    idxS=(idxS+mOut)*(1+mIdx);idxL=idxL*(1+mIdx);
+
+    // Half-year boundary or last month
+    if(m%6===0||m===totalMonths){
+      const yFrac=m/12;
+      const calDate=new Date(bookDate+'-01');calDate.setMonth(calDate.getMonth()+m);
+      const hLabel='H'+(calDate.getMonth()<6?1:2)+' '+calDate.getFullYear();
+      const pVal=price*Math.pow(1+appRate,yFrac);
+      const eq=pVal-loanBal;
+      const hTax=isNewRegime?0:Math.min(hI,taxCap/2)*taxRate;
+      totTax+=hTax;
+      const isYrStart=(m%12===6);
+      hData.push({m,hLabel,pVal,loanBal,eq,hI,hP,hR,hM,hPre,hTax,hOut,hEmiTotal,idxTotal:idxL+idxS,cumRent:totRent,isSell:m===totalMonths,calDate,isYrStart:m>6&&(calDate.getMonth()<=5)});
+      hI=0;hP=0;hR=0;hM=0;hPre=0;hOut=0;hEmiTotal=0;
+    }
+  }
+
+  const futVal=price*Math.pow(1+appRate,horizon);
+  const finalEq=futVal-loanBal;
+  const totalCashOut=upfront+totPreEmi+(emi*Math.min(postHandoverMonths,tenure*12))+intCost+totMaint;
+  const propWealth=finalEq+totRent+totTax;
+  const propNetGain=propWealth-totalCashOut;
+  const idxTotal=hData.length>0?hData[hData.length-1].idxTotal:0;
+  const idxNetGain=idxTotal-totalCashOut;
+  const wealthDiff=propNetGain-idxNetGain;
+  const propROI=totalCashOut>0?((propWealth-totalCashOut)/totalCashOut*100):0;
+  const idxROI=totalCashOut>0?((idxTotal-totalCashOut)/totalCashOut*100):0;
+  const propCAGR=totalCashOut>0?(Math.pow(propWealth/totalCashOut,1/horizon)-1)*100:0;
+  const idxCAGR=totalCashOut>0?(Math.pow(idxTotal/totalCashOut,1/horizon)-1)*100:0;
+
+  let beApp=null;
+  if(wealthDiff<0){let lo=0,hi=.5;for(let i=0;i<60;i++){const mid=(lo+hi)/2,tv=price*Math.pow(1+mid,horizon),te=tv-loanBal,pw=te+totRent+totTax,pg=pw-totalCashOut;if(pg<idxNetGain)lo=mid;else hi=mid}beApp=((lo+hi)/2*100).toFixed(1)}
+
+  // === RENDER ===
+  document.getElementById('results').classList.add('show');
+  setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}),50);
+
+  const banner=document.getElementById('verdictBanner'),vI=document.getElementById('vIcon'),vL=document.getElementById('vLabel'),vS=document.getElementById('vSub');
+  const sY=horizon.toFixed(1);
+  if(wealthDiff>0){
+    const margin=totalCashOut>0?(wealthDiff/totalCashOut*100):0;
+    if(margin>20){banner.className='verdict-banner good';vI.textContent='✦';vL.textContent='Strong Investment';vS.textContent=`Property beats index funds by ${fmt(wealthDiff)} over ${sY} yrs.`}
+    else{banner.className='verdict-banner caution';vI.textContent='⚡';vL.textContent='Property Wins — Marginally';vS.textContent=`Property edges index by ${fmt(wealthDiff)} over ${sY} yrs.`}
+  } else if(wealthDiff===0){
+    banner.className='verdict-banner caution';vI.textContent='⚡';vL.textContent='Dead Heat';vS.textContent=`Property and index fund return the same over ${sY} yrs.`;
+  } else {
+    const margin=totalCashOut>0?(Math.abs(wealthDiff)/totalCashOut*100):0;
+    if(margin>20){banner.className='verdict-banner bad';vI.textContent='✕';vL.textContent='Index Fund Wins';vS.textContent=`Index funds beat property by ${fmt(Math.abs(wealthDiff))} over ${sY} yrs.`}
+    else{banner.className='verdict-banner caution';vI.textContent='⚡';vL.textContent='Index Fund Edges';vS.textContent=`Index funds beat property by ${fmt(Math.abs(wealthDiff))} over ${sY} yrs.`}
+  }
+
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const bk=bookDate.split('-'),hd=handDate.split('-'),sd=sellDate.split('-');
+  const bookL=MN[+bk[1]-1]+' '+bk[0],handL=MN[+hd[1]-1]+' '+hd[0],sellL=MN[+sd[1]-1]+' '+sd[0];
+  const rsd=new Date(handDate+'-01');rsd.setMonth(rsd.getMonth()+rentGap);
+  document.getElementById('timelineVisual').innerHTML=`
+    <div class="tl-block p1"><div class="tl-label">📋 Book</div><div class="tl-detail">${bookL}</div></div><div class="tl-arrow">→</div>
+    <div class="tl-block p1"><div class="tl-label">🏗️ Pre-EMI</div><div class="tl-detail">${preMonths}mo</div></div><div class="tl-arrow">→</div>
+    <div class="tl-block p2"><div class="tl-label">🔑 Handover</div><div class="tl-detail">${handL}</div></div><div class="tl-arrow">→</div>
+    <div class="tl-block p2"><div class="tl-label">🔨 Gap</div><div class="tl-detail">${rentGap}mo</div></div><div class="tl-arrow">→</div>
+    <div class="tl-block p3"><div class="tl-label">🏠 Rent</div><div class="tl-detail">${MN[rsd.getMonth()]+' '+rsd.getFullYear()}</div></div><div class="tl-arrow">→</div>
+    <div class="tl-block p4"><div class="tl-label">💰 Sell</div><div class="tl-detail">${sellL}</div></div>`;
+
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="s-label">Monthly EMI</div><div class="s-value clr-blue">${fmt(emi)}</div><div class="s-sub">Pre-EMI: ${fmt(monthlyPreEmi)}/mo</div></div>
+    <div class="stat-card"><div class="s-label">Yield (Gross/Net)</div><div class="s-value ${grossYield>=3.5?'clr-green':grossYield>=2.5?'clr-amber':'clr-red'}">${grossYield.toFixed(1)}%<span style="font-size:.75rem;color:var(--text-muted)"> / ${netYield.toFixed(1)}%</span></div><div class="s-sub">${isNaN(vacDays)?20:vacDays}d vacancy</div></div>
+    <div class="stat-card"><div class="s-label">Prop vs Index</div><div class="s-value ${wealthDiff>=0?'clr-green':'clr-red'}">${wealthDiff>=0?'+':''}${fmt(wealthDiff)}</div><div class="s-sub">At selling</div></div>
+    <div class="stat-card"><div class="s-label">Selling Price</div><div class="s-value clr-purple">${fmt(futVal)}</div><div class="s-sub">${(appRate*100)}% CAGR</div></div>`;
+
+  // Cost table
+  document.getElementById('costTable').innerHTML=`
+    <tr><td>Down Payment</td><td>${fmt(down)}</td></tr>
+    <tr><td>Registration (${(regPct*100).toFixed(1)}%)</td><td>${fmt(regCost)}</td></tr>
+    <tr><td>Interior</td><td>${fmt(intCost)}</td></tr>
+    <tr><td>Pre-EMI (${preMonths}mo)</td><td>${fmt(totPreEmi)}</td></tr>
+    <tr class="indent"><td>↳ ${fmt(monthlyPreEmi)}/mo on ₹${fmtS(partialLoan)} partial loan</td><td></td></tr>
+    <tr><td>Full EMI</td><td>${fmt(emi*Math.min(postHandoverMonths,tenure*12))}</td></tr>
+    <tr class="indent"><td>↳ Principal</td><td>${fmt(totP)}</td></tr>
+    <tr class="indent"><td>↳ Interest</td><td style="color:var(--red)">${fmt(totI)}</td></tr>
+    <tr><td>Maintenance</td><td>${fmt(totMaint)}</td></tr>
+    ${!isNewRegime?`<tr><td>Tax Benefit</td><td style="color:var(--green)">−${fmt(totTax)}</td></tr>`:''}
+    <tr class="row-total"><td>Total Cash Outflow</td><td>${fmt(totalCashOut)}</td></tr>
+    <tr><td>Rental Income</td><td style="color:var(--green)">+${fmt(totRent)}</td></tr>
+    <tr><td>Selling Price</td><td style="color:var(--purple)">${fmt(futVal)}</td></tr>
+    <tr><td>Loan Balance</td><td style="color:var(--red)">−${fmt(loanBal)}</td></tr>
+    <tr class="row-total"><td>Net Wealth</td><td style="color:${propNetGain>=0?'var(--green)':'var(--red)'}">${propNetGain>=0?'+':''}${fmt(propNetGain)}</td></tr>
+    <tr><td style="font-size:.72rem;color:var(--text-muted)">(Sale − Loan + Rent − Outflow)</td><td></td></tr>
+    <tr class="row-highlight"><td>ROI / CAGR</td><td style="color:${propROI>=0?'var(--green)':'var(--red)'}; font-size:1rem">${propROI>=0?'+':''}${propROI.toFixed(1)}% <span style="font-size:.78rem;color:var(--text-dim)">/ ${propCAGR.toFixed(1)}% CAGR</span></td></tr>
+    <tr><td style="font-size:.7rem;color:var(--text-muted)">Net Wealth ${fmt(propNetGain)} on ${fmt(totalCashOut)} outflow</td><td></td></tr>`;
+
+  // Index table
+  document.getElementById('indexTable').innerHTML=`
+    <tr><td>Lumpsum (Day 1)</td><td>${fmt(upfront)}</td></tr>
+    <tr class="indent"><td>↳ Down + Reg</td><td style="color:var(--text-muted)">${fmt(down)}+${fmt(regCost)}</td></tr>
+    <tr><td>Interior (handover)</td><td>${fmt(intCost)}</td></tr>
+    <tr><td>SIP: Pre-EMI</td><td>${fmt(monthlyPreEmi)}/mo × ${preMonths}mo</td></tr>
+    <tr><td>SIP: EMI+Maint</td><td>~${fmt(emi+maintYear/12)}/mo</td></tr>
+    <tr class="row-total"><td>Total Invested</td><td>${fmt(totalCashOut)}</td></tr>
+    <tr><td>Portfolio at Sell</td><td style="color:var(--purple);font-weight:700">${fmt(idxTotal)}</td></tr>
+    <tr class="row-total"><td>Net Gain</td><td style="color:${idxNetGain>=0?'var(--green)':'var(--red)'}">${idxNetGain>=0?'+':''}${fmt(idxNetGain)}</td></tr>
+    <tr class="row-highlight"><td>ROI / CAGR</td><td style="color:${idxROI>=0?'var(--green)':'var(--red)'};font-size:1rem">${idxROI>=0?'+':''}${idxROI.toFixed(1)}% <span style="font-size:.78rem;color:var(--text-dim)">/ ${idxCAGR.toFixed(1)}% CAGR</span></td></tr>
+    <tr><td style="font-size:.7rem;color:var(--text-muted)">Net Gain ${fmt(idxNetGain)} on ${fmt(totalCashOut)} invested</td><td></td></tr>`;
+
+  // Comparison — net gains
+  const maxG=Math.max(Math.abs(propNetGain),Math.abs(idxNetGain),1);
+  let cH=`<div class="bar-chart">
+    <div class="bar-row"><div class="bar-label"><span>🏠 Property Net Gain</span><span>${propNetGain>=0?'+':''}${fmt(propNetGain)}</span></div><div class="bar-track"><div class="bar-fill pink" style="width:${(Math.max(0,propNetGain)/maxG*100).toFixed(1)}%"></div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>📈 Index Fund Net Gain</span><span>${idxNetGain>=0?'+':''}${fmt(idxNetGain)}</span></div><div class="bar-track"><div class="bar-fill purple" style="width:${(Math.max(0,idxNetGain)/maxG*100).toFixed(1)}%"></div></div></div></div>
+    <div class="gain-grid">
+      <div class="gain-card" style="background:var(--green-bg);border:1px solid var(--green-border)"><div class="gain-label" style="color:var(--green)">Property</div><div class="gain-value" style="color:${propNetGain>=0?'var(--green)':'var(--red)'}">${propNetGain>=0?'+':''}${fmt(propNetGain)}</div><div class="gain-sub">on ${fmt(totalCashOut)} outflow · ROI ${propROI.toFixed(1)}% · CAGR ${propCAGR.toFixed(1)}%</div></div>
+      <div class="gain-card" style="background:var(--purple-bg);border:1px solid #D4C8E8"><div class="gain-label" style="color:var(--purple)">Index Fund</div><div class="gain-value" style="color:${idxNetGain>=0?'var(--green)':'var(--red)'}">${idxNetGain>=0?'+':''}${fmt(idxNetGain)}</div><div class="gain-sub">on ${fmt(totalCashOut)} invested · ROI ${idxROI.toFixed(1)}% · CAGR ${idxCAGR.toFixed(1)}%</div></div>
+    </div>`;
+  if(beApp!==null)cH+=`<div class="breakeven-box">📐 Need <strong>${beApp}% p.a.</strong> appreciation to match index fund (current: ${(appRate*100)}%).</div>`;
+  document.getElementById('comparisonChart').innerHTML=cH;
+
+  // === HALF-YEARLY LOAN TABLE ===
+  let lt=`<thead><tr><th>Half-Year</th><th>Prop. Value</th><th>Loan Bal.</th><th>Equity</th><th>EMI</th><th>Rent</th><th>Interest</th><th>Outflow</th>${!isNewRegime?'<th>Tax</th>':''}</tr></thead><tbody>`;
+  for(const d of hData){
+    const cls=d.isSell?' class="sell-row"':(d.isYrStart?' class="yr-start"':'');
+    lt+=`<tr${cls}>
+      <td style="color:var(--text);font-weight:600">${d.hLabel}${d.isSell?' 💰':''}</td>
+      <td style="color:var(--purple)">${fmtS(d.pVal)}</td>
+      <td style="color:var(--red)">${fmtS(d.loanBal)}</td>
+      <td style="color:var(--green)">${fmtS(d.eq)}</td>
+      <td style="color:var(--blue)">${d.hEmiTotal>0?fmtS(d.hEmiTotal):(d.hPre>0?fmtS(d.hPre)+'*':'—')}</td>
+      <td>${d.hR>0?fmtS(d.hR):'—'}</td>
+      <td style="color:var(--red)">${d.hI>0?fmtS(d.hI):(d.hPre>0?fmtS(d.hPre)+'*':'—')}</td>
+      <td>${fmtS(d.hOut)}</td>
+      ${!isNewRegime?`<td style="color:var(--teal)">${d.hTax>0?fmtS(d.hTax):'—'}</td>`:''}
+    </tr>`}
+  lt+='</tbody>';document.getElementById('loanTable').innerHTML=lt;
+
+  // === HALF-YEARLY INDEX TABLE ===
+  let it=`<thead><tr><th>Half-Year</th><th>Invested</th><th>Portfolio</th><th>Gain</th></tr></thead><tbody>`;
+  let cumIdx=upfront;
+  for(let i=0;i<hData.length;i++){
+    const d=hData[i];cumIdx+=d.hOut+(i===0?0:0);if(i===0)cumIdx=upfront+d.hOut;
+    const g=d.idxTotal-cumIdx;
+    const cls=d.isSell?' class="sell-row"':(d.isYrStart?' class="yr-start"':'');
+    it+=`<tr${cls}>
+      <td style="color:var(--text);font-weight:600">${d.hLabel}${d.isSell?' 💰':''}</td>
+      <td>${fmtS(cumIdx)}</td>
+      <td style="color:var(--purple)">${fmtS(d.idxTotal)}</td>
+      <td style="color:${g>=0?'var(--green)':'var(--red)'}">${g>=0?'+':''}${fmtS(g)}</td>
+    </tr>`}
+  it+='</tbody>';document.getElementById('indexYearTable').innerHTML=it;
+
+  // Insights
+  const ins=[];
+  const deadMo=preMonths+rentGap,deadCost=totPreEmi+(emi*Math.min(rentGap,postHandoverMonths))+(rentGap>0?maintYear/12*rentGap:0);
+  ins.push({icon:'⏳',type:deadMo>18?'warn':'',text:`<strong>${deadMo}mo dead cost</strong> = ~${fmt(deadCost)} with zero income.`});
+  ins.push({icon:'🏦',type:totI>fullLoan*.7?'warn':'',text:`Total interest: <strong>${fmt(totI+totPreEmi)}</strong> (${(((totI+totPreEmi)/(fullLoan||1))*100).toFixed(0)}% of loan).`});
+  if(grossYield<2.5)ins.push({icon:'📉',type:'warn',text:`Yield <strong>${grossYield.toFixed(1)}%</strong> — below FD. Relies on appreciation.`});
+  else if(grossYield>=4)ins.push({icon:'🎯',type:'',text:`Yield <strong>${grossYield.toFixed(1)}%</strong> — solid.`});
+  else ins.push({icon:'📊',type:'',text:`Yield <strong>${grossYield.toFixed(1)}%</strong> — moderate.`});
+  const beIdx=hData.findIndex(d=>(d.eq+d.cumRent)>=d.idxTotal);
+  if(beIdx>=0)ins.push({icon:'⏱️',type:'',text:`Breaks even with index at <strong>${hData[beIdx].hLabel}</strong>.`});
+  else ins.push({icon:'⏱️',type:'bad',text:`Does <strong>not break even</strong> before selling.`});
+  if(beApp)ins.push({icon:'📐',type:'warn',text:`Need <strong>${beApp}%</strong> appreciation to match index (current: ${(appRate*100)}%).`});
+  const p2r=price/(monthlyRent*12||1);
+  ins.push({icon:'🔢',type:p2r>25?'warn':'',text:`Price-to-Rent: <strong>${p2r.toFixed(0)}×</strong>. ${p2r>30?'Very high.':p2r>20?'Above 20×.':'Healthy.'}`});
+  if(!isNewRegime&&taxRate>0)ins.push({icon:'🧾',type:'',text:`Tax saves <strong>${fmt(totTax)}</strong>.`});
+  if(isNewRegime)ins.push({icon:'🧾',type:'warn',text:`<strong>New regime</strong> — no Sec 24.`});
+  ins.push({icon:'📊',type:'',text:`<strong>Property: ${propCAGR.toFixed(1)}% CAGR</strong> vs <strong>Index: ${idxCAGR.toFixed(1)}% CAGR</strong>`});
+  document.getElementById('insightsList').innerHTML=ins.map(i=>`<li class="${i.type}"><span class="icon">${i.icon}</span><span>${i.text}</span></li>`).join('');
+}
+</script>
+</body>
+</html>
